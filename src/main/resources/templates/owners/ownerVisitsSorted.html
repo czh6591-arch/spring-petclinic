@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+
+<html xmlns:th="https://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body},'owners')}">
+
+<body>
+
+  <h2 th:text="#{ownerVisitsSorted}">Owner Visits (Sorted by Date)</h2>
+
+  <div th:if="${message}" class="alert alert-success" id="success-message">
+    <span th:text="${message}"></span>
+  </div>
+
+  <div th:if="${error}" class="alert alert-danger" id="error-message">
+    <span th:text="${error}"></span>
+  </div>
+
+  <h3 th:text="'Owner: ' + ${owner.firstName} + ' ' + ${owner.lastName}">Owner Name</h3>
+
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th th:text="#{visitDate}">Visit Date</th>
+        <th th:text="#{petName}">Pet Name</th>
+        <th th:text="#{description}">Description</th>
+        <th th:text="#{actions}">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr th:each="visit : ${owner.pets.visits}" th:with="pet=${visit.pet}">
+        <td th:text="${#temporals.format(visit.date, 'yyyy-MM-dd')}"></td>
+        <td th:text="${pet.name}"></td>
+        <td th:text="${visit.description}"></td>
+        <td>
+          <a th:href="@{/owners/{ownerId}/pets/{petId}/visits/{visitId}/edit} 
+             (ownerId=${owner.id}, petId=${pet.id}, visitId=${visit.id})" 
+             class="btn btn-sm btn-primary" th:text="#{edit}">Edit</a>
+        </td>
+      </tr>
+      <tr th:if="${#lists.isEmpty(owner.pets) or #lists.isEmpty(owner.pets.visits)}">
+        <td colspan="4" class="text-center">
+          <span th:text="#{noVisits}">No visits found.</span>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <a th:href="@{/owners/{ownerId}/visits} (ownerId=${owner.id})" class="btn btn-secondary" th:text="#{backToVisits}">Back to Visits</a>
+  <a th:href="@{/owners/{ownerId}/home} (ownerId=${owner.id})" class="btn btn-secondary" th:text="#{backToHome}">Back to Home</a>
+  <a th:href="@{/owners/{ownerId}} (ownerId=${owner.id})" class="btn btn-secondary" th:text="#{backToOwner}">Back to Owner</a>
+
+  <script>
+    // Function to hide the success and error messages after 3 seconds
+    function hideMessages() {
+      setTimeout(function () {
+        var successMsg = document.getElementById("success-message");
+        var errorMsg = document.getElementById("error-message");
+        if (successMsg) successMsg.style.display = "none";
+        if (errorMsg) errorMsg.style.display = "none";
+      }, 3000); // 3000 milliseconds (3 seconds)
+    }
+
+    // Call the function to hide messages
+    hideMessages();
+  </script>
+
+</body>
+
+</html>

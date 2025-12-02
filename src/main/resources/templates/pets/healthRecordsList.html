@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+
+<html xmlns:th="https://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body},'owners')}">
+
+<body>
+
+  <h2 th:text="#{healthRecords}">Health Records</h2>
+
+  <div th:if="${message}" class="alert alert-success" id="success-message">
+    <span th:text="${message}"></span>
+  </div>
+
+  <div th:if="${error}" class="alert alert-danger" id="error-message">
+    <span th:text="${error}"></span>
+  </div>
+
+  <h3 th:text="'Pet: ' + ${pet.name}">Pet Name</h3>
+
+  <a th:href="@{/owners/{ownerId}/pets/{petId}/health/new} (ownerId=${pet.owner.id}, petId=${pet.id})" 
+     class="btn btn-primary" th:text="#{addHealthRecord}">Add Health Record</a>
+
+  <br />
+  <br />
+
+  <table class="table table-striped" th:if="${not #lists.isEmpty(healthRecords)}">
+    <thead>
+      <tr>
+        <th th:text="#{weight}">Weight</th>
+        <th th:text="#{age}">Age</th>
+        <th th:text="#{vaccinationStatus}">Vaccination Status</th>
+        <th th:text="#{lastVisitDate}">Last Visit Date</th>
+        <th th:text="#{healthScore}">Health Score</th>
+        <th th:text="#{actions}">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr th:each="healthRecord : ${healthRecords}">
+        <td th:text="${healthRecord.weight}">Weight</td>
+        <td th:text="${healthRecord.age}">Age</td>
+        <td th:text="${healthRecord.vaccinationStatus}">Vaccination Status</td>
+        <td th:text="${#temporals.format(healthRecord.lastVisitDate, 'yyyy-MM-dd')}">Last Visit Date</td>
+        <td>
+          <span th:class="${healthRecord.healthScore >= 80 ? 'badge bg-success' : 
+                              healthRecord.healthScore >= 60 ? 'badge bg-warning' : 'badge bg-danger'}">
+            <span th:text="${healthRecord.healthScore}"></span>
+          </span>
+        </td>
+        <td>
+          <a th:href="@{/owners/{ownerId}/pets/{petId}/health/{healthRecordId}/edit} 
+             (ownerId=${pet.owner.id}, petId=${pet.id}, healthRecordId=${healthRecord.id})" 
+             class="btn btn-sm btn-primary" th:text="#{edit}">Edit</a>
+          <a th:href="@{/owners/{ownerId}/pets/{petId}/health/{healthRecordId}/delete} 
+             (ownerId=${pet.owner.id}, petId=${pet.id}, healthRecordId=${healthRecord.id})" 
+             class="btn btn-sm btn-danger" th:text="#{delete}">Delete</a>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div th:if="${#lists.isEmpty(healthRecords)}" class="alert alert-info">
+    <span th:text="#{noHealthRecords}">No health records found for this pet.</span>
+  </div>
+
+  <a th:href="@{/owners/{ownerId}} (ownerId=${pet.owner.id})" 
+     class="btn btn-secondary" th:text="#{backToOwner}">Back to Owner</a>
+
+  <script>
+    // Function to hide the success and error messages after 3 seconds
+    function hideMessages() {
+      setTimeout(function () {
+        var successMsg = document.getElementById("success-message");
+        var errorMsg = document.getElementById("error-message");
+        if (successMsg) successMsg.style.display = "none";
+        if (errorMsg) errorMsg.style.display = "none";
+      }, 3000); // 3000 milliseconds (3 seconds)
+    }
+
+    // Call the function to hide messages
+    hideMessages();
+  </script>
+
+</body>
+
+</html>

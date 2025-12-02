@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+
+<html xmlns:th="https://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body},'owners')}">
+
+<body>
+
+  <h2 th:text="#{createOrUpdateHealthRecord}">Create or Update Health Record</h2>
+
+  <div th:if="${message}" class="alert alert-success" id="success-message">
+    <span th:text="${message}"></span>
+  </div>
+
+  <div th:if="${error}" class="alert alert-danger" id="error-message">
+    <span th:text="${error}"></span>
+  </div>
+
+  <h3 th:text="'Pet: ' + ${healthRecord.pet.name}">Pet Name</h3>
+
+  <form th:object="${healthRecord}" method="post">
+    <input type="hidden" th:field="*{id}" />
+    <input type="hidden" th:field="*{pet.id}" />
+
+    <div class="form-group">
+      <label th:text="#{weight}" for="weight">Weight</label>
+      <input type="number" step="0.1" class="form-control" th:field="*{weight}" />
+      <span th:if="${#fields.hasErrors('weight')}" class="text-danger" 
+            th:errors="*{weight}"></span>
+    </div>
+
+    <div class="form-group">
+      <label th:text="#{age}" for="age">Age</label>
+      <input type="number" class="form-control" th:field="*{age}" />
+      <span th:if="${#fields.hasErrors('age')}" class="text-danger" 
+            th:errors="*{age}"></span>
+    </div>
+
+    <div class="form-group">
+      <label th:text="#{vaccinationStatus}" for="vaccinationStatus">Vaccination Status</label>
+      <select class="form-control" th:field="*{vaccinationStatus}">
+        <option value="">-- Select --</option>
+        <option value="complete">Complete</option>
+        <option value="partial">Partial</option>
+        <option value="incomplete">Incomplete</option>
+        <option value="unknown">Unknown</option>
+      </select>
+      <span th:if="${#fields.hasErrors('vaccinationStatus')}" class="text-danger" 
+            th:errors="*{vaccinationStatus}"></span>
+    </div>
+
+    <div class="form-group">
+      <label th:text="#{lastVisitDate}" for="lastVisitDate">Last Visit Date</label>
+      <input type="date" class="form-control" th:field="*{lastVisitDate}" />
+      <span th:if="${#fields.hasErrors('lastVisitDate')}" class="text-danger" 
+            th:errors="*{lastVisitDate}"></span>
+    </div>
+
+    <div class="form-group">
+      <label th:text="#{healthScore}" for="healthScore">Health Score</label>
+      <input type="number" class="form-control" th:field="*{healthScore}" readonly />
+      <small class="form-text text-muted">
+        This score is automatically calculated based on the information provided.
+      </small>
+    </div>
+
+    <div class="form-group">
+      <button type="submit" class="btn btn-primary" th:text="#{save}">Save</button>
+      <a th:href="@{/owners/{ownerId}/pets/{petId}/health} 
+         (ownerId=${healthRecord.pet.owner.id}, petId=${healthRecord.pet.id})" 
+         class="btn btn-secondary" th:text="#{cancel}">Cancel</a>
+    </div>
+  </form>
+
+  <script>
+    // Function to hide the success and error messages after 3 seconds
+    function hideMessages() {
+      setTimeout(function () {
+        var successMsg = document.getElementById("success-message");
+        var errorMsg = document.getElementById("error-message");
+        if (successMsg) successMsg.style.display = "none";
+        if (errorMsg) errorMsg.style.display = "none";
+      }, 3000); // 3000 milliseconds (3 seconds)
+    }
+
+    // Call the function to hide messages
+    hideMessages();
+
+    // Auto-calculate health score when form fields change
+    document.addEventListener('DOMContentLoaded', function() {
+      var form = document.querySelector('form');
+      var weightInput = document.querySelector('[name="weight"]');
+      var ageInput = document.querySelector('[name="age"]');
+      var vaccinationInput = document.querySelector('[name="vaccinationStatus"]');
+      var lastVisitInput = document.querySelector('[name="lastVisitDate"]');
+      var healthScoreInput = document.querySelector('[name="healthScore"]');
+
+      function calculateHealthScore() {
+        var score = 100;
+        var weight = parseFloat(weightInput.value);
+        var age = parseInt(ageInput.value);
+        var vaccination = vaccinationInput.value;
+        var lastVisit = lastVisitInput.value;
+
+        // Age factor
+        if (!isNaN(age)) {
+          if (age < 1) {
+            score -= 10;
+          } else if (age > 10) {
+            score -= (age - 10) * 5;
+          }
+        }
+
+        // Vaccination factor
+        if (vaccination) {
+          if (vaccination === 'incomplete') {
+            score -= 20;
+          } else if (vaccination === 'partial') {
+            score -= 10;
+          }
+        }
+
+        // Last visit factor
+        if (lastVisit) {
+          var lastVisitDate = new Date(lastVisit);
+          var now = new Date();
+          var monthsSinceLastVisit = Math.floor((now - lastVisitDate) / (1000 * 60 * 60 * 24 * 30));
+          if (monthsSinceLastVisit > 6) {
+            score -= (monthsSinceLastVisit - 6) * 5;
+          }
+        }
+
+        // Weight factor
+        if (!isNaN(weight)) {
+          if (weight < 1) {
+            score -= 15;
+          } else if (weight > 50) {
+            score -= 15;
+          }
+        }
+
+        // Ensure score is within 0-100
+        score = Math.max(0, Math.min(100, score));
+        healthScoreInput.value = Math.round(score);
+      }
+
+      // Add event listeners to form fields
+      if (weightInput) weightInput.addEventListener('input', calculateHealthScore);
+      if (ageInput) ageInput.addEventListener('input', calculateHealthScore);
+      if (vaccinationInput) vaccinationInput.addEventListener('change', calculateHealthScore);
+      if (lastVisitInput) lastVisitInput.addEventListener('change', calculateHealthScore);
+
+      // Initial calculation
+      calculateHealthScore();
+    });
+  </script>
+
+</body>
+
+</html>
