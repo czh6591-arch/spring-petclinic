@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+
+<html xmlns:th="https://www.thymeleaf.org" th:replace="~{fragments/layout :: layout (~{::body},'owners')}">
+
+<body>
+
+  <div class="page-header">
+    <h1>Welcome, <span th:text="${owner.firstName}"></span>!</h1>
+  </div>
+
+  <div class="row">
+    <div class="col-md-4">
+      <div class="panel panel-primary">
+        <div class="panel-heading">
+          <h3 class="panel-title">My Information</h3>
+        </div>
+        <div class="panel-body">
+          <table class="table table-striped" th:object="${owner}">
+            <tr>
+              <th th:text="#{name}">Name</th>
+              <td><b th:text="*{firstName + ' ' + lastName}"></b></td>
+            </tr>
+            <tr>
+              <th th:text="#{address}">Address</th>
+              <td th:text="*{address}"></td>
+            </tr>
+            <tr>
+              <th th:text="#{city}">City</th>
+              <td th:text="*{city}"></td>
+            </tr>
+            <tr>
+              <th th:text="#{telephone}">Telephone</th>
+              <td th:text="*{telephone}"></td>
+            </tr>
+          </table>
+          <a th:href="@{__${owner.id}__/edit}" class="btn btn-primary btn-block" th:text="#{editOwner}">Edit My Information</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-8">
+      <div class="panel panel-info">
+        <div class="panel-heading">
+          <h3 class="panel-title">My Pets</h3>
+        </div>
+        <div class="panel-body">
+          <a th:href="@{__${owner.id}__/pets/new}" class="btn btn-primary" th:text="#{addNewPet}">Add New Pet</a>
+          <br /><br />
+          <div class="row" th:each="pet : ${owner.pets}">
+            <div class="col-md-12">
+              <div class="well well-sm">
+                <div class="media">
+                  <div class="media-body">
+                    <h4 class="media-heading">
+                      <span th:text="${pet.name}"></span> - <small th:text="${pet.type.name}"></small>
+                    </h4>
+                    <p>
+                      <strong>Birth Date:</strong> <span th:text="${#temporals.format(pet.birthDate, 'yyyy-MM-dd')}"></span>
+                    </p>
+                    <div class="pull-right">
+                      <a th:href="@{__${owner.id}__/pets/__${pet.id}__/edit}" class="btn btn-xs btn-default" th:text="#{editPet}">Edit Pet</a>
+                      <a th:href="@{/health-records/{petId}(petId=${pet.id})}" class="btn btn-xs btn-success">View Health Record</a>
+                      <a th:href="@{/health-records/{petId}/edit(petId=${pet.id})}" class="btn btn-xs btn-info">Edit Health Record</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel panel-default">
+    <div class="panel-heading">
+      <h3 class="panel-title">All Visits (Sorted by Date)</h3>
+    </div>
+    <div class="panel-body">
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th th:text="#{pet}">Pet</th>
+            <th th:text="#{visitDate}">Visit Date</th>
+            <th th:text="#{description}">Description</th>
+          </tr>
+        </thead>
+        <tr th:each="visit : ${visits}">
+          <td th:text="${visit.pet.name}"></td>
+          <td th:text="${#temporals.format(visit.date, 'yyyy-MM-dd')}"></td>
+          <td th:text="${visit?.description}"></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(visits)}">
+          <td colspan="3" class="text-center">No visits found.</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+</body>
+
+</html>
