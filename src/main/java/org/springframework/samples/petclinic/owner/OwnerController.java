@@ -18,6 +18,11 @@ package org.springframework.samples.petclinic.owner;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.Collections;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -171,6 +176,23 @@ class OwnerController {
 				"Owner not found with id: " + ownerId + ". Please ensure the ID is correct "));
 		mav.addObject(owner);
 		return mav;
+	}
+
+	@GetMapping("/home")
+	public String ownerHome(Model model) {
+		Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+		Owner owner = (Owner) auth.getPrincipal();
+
+		// 获取所有就诊记录并按时间排序
+		List<Visit> allVisits = new ArrayList<>();
+		for (Pet pet : owner.getPets()) {
+			allVisits.addAll(pet.getVisits());
+		}
+		Collections.sort(allVisits, Comparator.comparing(Visit::getDate).reversed());
+
+		model.addAttribute("owner", owner);
+		model.addAttribute("allVisits", allVisits);
+		return "owners/ownerHome";
 	}
 
 }

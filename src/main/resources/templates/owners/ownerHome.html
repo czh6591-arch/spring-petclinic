@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>个人主页 - PetClinic</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/css/bootstrap.min.css}"/>
+    <link rel="stylesheet" th:href="@{/css/petclinic.css}"/>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row">
+            <div class="col-sm-12">
+                <header class="jumbotron bg-primary text-white">
+                    <h1 class="display-4">欢迎回来，[[${owner.firstName}]]！</h1>
+                    <p class="lead">这是您的个人主页</p>
+                    <p><a class="btn btn-light btn-lg" th:href="@{/logout}">退出登录</a></p>
+                </header>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-sm-4">
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="card-title">个人信息</h5>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>姓名：</strong>[[${owner.firstName}]] [[${owner.lastName}]]</p>
+                        <p><strong>地址：</strong>[[${owner.address}]]</p>
+                        <p><strong>城市：</strong>[[${owner.city}]]</p>
+                        <p><strong>电话：</strong>[[${owner.telephone}]]</p>
+                        <p><strong>用户名：</strong>[[${owner.username}]]</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-sm-8">
+                <div class="card">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="card-title">我的宠物</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>宠物名称</th>
+                                    <th>类型</th>
+                                    <th>出生日期</th>
+                                    <th>健康评分</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${owner.pets.empty}">
+                                    <td colspan="5" class="text-center">暂无宠物</td>
+                                </tr>
+                                <tr th:each="pet : ${owner.pets}">
+                                    <td th:text="${pet.name}"></td>
+                                    <td th:text="${pet.type.name}"></td>
+                                    <td th:text="${#temporals.format(pet.birthDate, 'yyyy-MM-dd')}"></td>
+                                    <td>
+                                        <span class="badge bg-warning text-dark" th:text="${pet.healthScore != null ? pet.healthScore : '未评分'}"></span>
+                                    </td>
+                                    <td>
+                                        <a class="btn btn-sm btn-primary" th:href="@{/pets/{petId}/health-record (petId=${pet.id})}">健康档案</a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-sm-12">
+                <div class="card">
+                    <div class="card-header bg-secondary text-white">
+                        <h5 class="card-title">最近就诊记录</h5>
+                    </div>
+                    <div class="card-body">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>宠物</th>
+                                    <th>就诊日期</th>
+                                    <th>描述</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:if="${allVisits.empty}">
+                                    <td colspan="3" class="text-center">暂无就诊记录</td>
+                                </tr>
+                                <tr th:each="visit : ${allVisits}">
+                                    <td th:text="${visit.pet.name}"></td>
+                                    <td th:text="${#temporals.format(visit.date, 'yyyy-MM-dd')}"></td>
+                                    <td th:text="${visit.description}"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-sm-12">
+                <a class="btn btn-primary" th:href="@{/}">返回首页</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
