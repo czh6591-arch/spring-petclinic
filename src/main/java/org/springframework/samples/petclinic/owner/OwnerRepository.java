@@ -35,6 +35,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
  */
 public interface OwnerRepository extends JpaRepository<Owner, Integer> {
 
+	Owner findByUsername(String username);
+
 	/**
 	 * Retrieve {@link Owner}s from the data store by last name, returning all owners
 	 * whose last name <i>starts</i> with the given name.
