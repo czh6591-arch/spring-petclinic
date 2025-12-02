@@ -18,6 +18,12 @@ package org.springframework.samples.petclinic.owner;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Comparator;
+import java.util.stream.Collectors;
+import java.security.Principal;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.samples.petclinic.owner.Pet;
+import org.springframework.samples.petclinic.owner.Visit;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -170,6 +176,30 @@ class OwnerController {
 		Owner owner = optionalOwner.orElseThrow(() -> new IllegalArgumentException(
 				"Owner not found with id: " + ownerId + ". Please ensure the ID is correct "));
 		mav.addObject(owner);
+		return mav;
+	}
+
+	@GetMapping("/owners/my")
+	public ModelAndView showMyProfile(Principal principal) {
+		Owner owner = this.owners.findAll()
+			.stream()
+			.filter(o -> o.getUsername().equals(principal.getName()))
+			.findFirst()
+			.orElseThrow(() -> new UsernameNotFoundException("Owner not found with username: " + principal.getName()));
+		ModelAndView mav = new ModelAndView("owners/ownerProfile");
+		mav.addObject(owner);
+
+		// Sort pets by name ascending
+		owner.getPets().sort(Comparator.comparing(Pet::getName));
+
+		// Sort visits by date descending and collect into a list
+		List<Visit> allVisits = owner.getPets()
+			.stream()
+			.flatMap(pet -> pet.getVisits().stream())
+			.sorted(Comparator.comparing(Visit::getDate).reversed())
+			.collect(Collectors.toList());
+		mav.addObject("visits", allVisits);
+
 		return mav;
 	}
 
